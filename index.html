@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>島嶼漫遊 Formosa Go｜台灣特色景點 × 行程規劃儀表板</title>
+<meta name="description" content="用儀表板交叉分析台灣特色景點，規劃、儲存並分享你的台灣境內旅遊行程。">
+<style>
+:root{--ink:#17332e;--muted:#657a74;--teal:#0e7c6b;--teal2:#12a594;--sand:#f6f1e7;--card:#fff;--line:#e2e8e2;--amber:#f2a541;--red:#d9534f;--shadow:0 10px 30px rgba(23,51,46,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:#fbfaf6}
+a{color:var(--teal);text-decoration:none}button,input,select,textarea{font:inherit}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{max-width:1240px;margin:auto;display:flex;align-items:center;gap:18px;padding:12px 20px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:22px;color:var(--ink)}.logo span{color:var(--teal)}
+.nav nav{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto}.nav nav a{color:var(--ink);font-weight:600;font-size:15px}
+.btn{border:0;border-radius:999px;padding:10px 18px;background:var(--teal);color:#fff;font-weight:700;cursor:pointer}
+.btn:hover{background:#0a6657}.btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+.btn.amber{background:var(--amber);color:#3a2703}.btn.small{padding:6px 12px;font-size:14px}.btn.danger{background:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hero{position:relative;min-height:520px;display:flex;align-items:center;color:#fff;background:url('https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Jiufen_Amei_Tea_House_08.23.jpg/1280px-Jiufen_Amei_Tea_House_08.23.jpg') center/cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,40,35,.82),rgba(10,40,35,.35) 60%,rgba(10,40,35,.08))}
+.hero-in{position:relative;max-width:1240px;margin:auto;padding:70px 20px;width:100%}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.08;margin:0 0 16px;max-width:760px}
+.hero p{font-size:19px;max-width:640px;line-height:1.7}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);padding:6px 14px;border-radius:999px;margin-bottom:16px}
+.wrap{max-width:1240px;margin:auto;padding:28px 20px}
+h2{font-size:32px;margin:34px 0 8px}h3{margin:0 0 10px}.sub{color:var(--muted);line-height:1.7}
+.grid{display:grid;gap:18px}.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 4px 16px rgba(23,51,46,.06)}
+.kpi b{font-size:34px;display:block;color:var(--teal)}.kpi span{color:var(--muted)}
+.filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0}
+label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cfd8d2;border-radius:12px;background:#fff;color:var(--ink)}
+.dash{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:18px}
+.bar-row{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.bar{height:14px;background:#e8efec;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2));border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.heat td{text-align:center;cursor:pointer;font-weight:700}.heat td:hover{outline:2px solid var(--teal)}
+.spots{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:18px}
+.spot{overflow:hidden;padding:0;display:flex;flex-direction:column}.spot img{width:100%;height:190px;object-fit:cover;display:block}
+.spot .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.spot h3{font-size:20px;margin:0}
+.meta{color:var(--muted);font-size:14px}.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{background:var(--sand);padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.spot .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-weight:900;color:var(--teal)}
+.two{grid-template-columns:1.5fr 1fr;align-items:start}@media(max-width:900px){.two{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}}
+.itin-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;background:#fff}
+.itin-item img{width:74px;height:56px;object-fit:cover;border-radius:10px}.itin-item select{width:110px}
+.day-title{background:var(--sand);border-radius:12px;padding:10px 14px;font-weight:900;margin-top:18px}
+.modal{position:fixed;inset:0;background:rgba(10,30,26,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+.modal.open{display:flex}.modal-box{background:#fff;border-radius:20px;max-width:430px;width:100%;padding:26px;box-shadow:var(--shadow)}
+.modal-box .row{margin:12px 0}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}
+.hidden{display:none!important}.notice{background:#fff7e8;border:1px solid #f2d8a7;border-radius:14px;padding:14px 16px;line-height:1.7}
+.success{background:#e9f7f2;border-color:#bfe6da}.error{color:var(--red);font-weight:700;min-height:22px}
+footer{background:var(--ink);color:#d8e6e1;margin-top:50px}footer .wrap{padding:36px 20px}
+.route{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.route img{width:100%;height:170px;object-fit:cover;border-radius:14px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;z-index:99;display:none;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.share-box{display:flex;gap:8px}.share-box input{flex:1}
+svg text{font-size:11px;fill:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <a class="logo" href="#top">島嶼漫遊 <span>Formosa Go</span></a>
+  <nav>
+    <a href="#dashboard">分析儀表板</a><a href="#spots">特色景點</a><a href="#planner">行程規劃</a>
+    <a href="#my">我的行程</a><a href="#admin" id="adminLink" class="hidden">後台管理</a>
+  </nav>
+  <span id="userChip" class="meta"></span>
+  <button class="btn ghost small" id="loginBtn">登入 / 註冊</button>
+  <button class="btn small hidden" id="logoutBtn">登出</button>
+</div></header>
+
+<section class="hero" id="top"><div class="hero-in">
+  <span class="badge">台灣境內旅遊 · 網路行銷 × 智慧規劃</span>
+  <h1>從山海到老街，<br>把台灣排進你的下一趟旅程</h1>
+  <p>用儀表板交叉比較地區、主題、季節與預算，挑選真實景點、排成每日行程，儲存後產生分享網址，朋友點開就能直接在網路上看你的行程。</p>
+  <p><a href="#planner"><button class="btn amber">開始規劃行程</button></a> <a href="#dashboard"><button class="btn ghost">看景點分析</button></a></p>
+</div></section>
+
+<main class="wrap">
+<section id="shared" class="hidden">
+  <h2>分享的行程</h2><p class="sub">這是透過分享網址開啟的行程，可直接在線上瀏覽，也可以複製成自己的行程再修改。</p>
+  <div id="sharedView"></div>
+</section>
+
+<section id="dashboard">
+  <h2>景點交叉分析儀表板</h2>
+  <p class="sub">調整下方篩選條件，所有 KPI、圖表、熱力圖與景點卡片會同步更新。點擊熱力圖格子可直接交叉篩選「地區 × 主題」。</p>
+  <div class="filters">
+    <div><label>關鍵字搜尋</label><input id="fSearch" placeholder="例如：老街、海、溫泉、夜景"></div>
+    <div><label>地區</label><select id="fRegion"><option value="">全部地區</option></select></div>
+    <div><label>主題</label><select id="fCat"><option value="">全部主題</option></select></div>
+    <div><label>適合季節</label><select id="fSeason"><option value="">全部季節</option><option>春</option><option>夏</option><option>秋</option><option>冬</option></select></div>
+    <div><label>排序</label><select id="fSort"><option value="rating">評分最高</option><option value="priceAsc">預算最低</option><option value="priceDesc">預算最高</option><option value="hours">停留最久</option></select></div>
+    <div><label>每人預算上限（NT$）<span id="priceLabel"></span></label><input type="range" id="fPrice" min="0" max="1500" step="50" value="1500"></div>
+    <div><label>最低評分</label><select id="fRating"><option value="0">不限</option><option value="4.5">4.5 以上</option><option value="4.7">4.7 以上</option></select></div>
+    <div><label>&nbsp;</label><button class="btn ghost" id="resetFilter" style="width:100%">清除篩選</button></div>
+  </div>
+  <div class="grid kpis" id="kpis"></div>
+  <div class="grid dash">
+    <div class="card"><h3>各地區景點數與平均評分</h3><div id="chartRegion"></div></div>
+    <div class="card"><h3>主題平均預算（NT$/人）</h3><div id="chartCat"></div></div>
+    <div class="card"><h3>預算 × 評分分布</h3><div id="chartScatter"></div><p class="meta">右上＝高預算高評分；左上＝高 CP 值首選。</p></div>
+    <div class="card"><h3>地區 × 主題熱力圖（點擊交叉篩選）</h3><div id="chartHeat" style="overflow:auto"></div></div>
+  </div>
+</section>
+
+<section id="spots">
+  <h2>台灣特色景點</h2>
+  <p class="sub">照片為真實景點影像（Wikimedia Commons 等公開來源）。點「加入行程」即可排入下方規劃器。</p>
+  <div class="grid spots" id="spotGrid"></div>
+  <p id="noSpot" class="notice hidden">目前篩選條件下沒有景點，請放寬預算或清除篩選。</p>
+</section>
+
+<section>
+  <h2>人氣主題路線</h2><p class="sub">一鍵套用，立刻產生可再調整的行程。</p>
+  <div class="grid route" id="routes"></div>
+</section>
+
+<section id="planner">
+  <h2>行程規劃器</h2>
+  <div class="grid two">
+    <div class="card">
+      <div class="filters" style="border:0;padding:0;margin:0;grid-template-columns:2fr 1fr 1fr 1fr">
+        <div><label>行程名稱</label><input id="tripTitle" value="我的台灣小旅行"></div>
+        <div><label>出發日期</label><input type="date" id="tripDate"></div>
+        <div><label>天數</label><select id="tripDays"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div><label>人數</label><select id="tripPeople"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      </div>
+      <div id="itinList"></div>
+      <p id="emptyItin" class="notice">尚未加入景點。從上方景點卡片點「加入行程」，或套用一條人氣路線。</p>
+    </div>
+    <div class="card">
+      <h3>行程摘要儀表板</h3><div id="tripSummary"></div>
+      <p><button class="btn" id="saveTrip" style="width:100%">儲存行程（需登入）</button></p>
+      <p><button class="btn amber" id="shareTrip" style="width:100%">產生分享網址</button></p>
+      <div class="share-box"><input id="shareUrl" readonly placeholder="分享網址會出現在這裡"><button class="btn ghost small" id="copyShare">複製</button></div>
+      <p class="meta">分享網址內含行程資料，朋友開啟後會直接在本站顯示完整行程，不需下載檔案。</p>
+      <p><button class="btn ghost small" id="clearTrip">清空目前行程</button></p>
+    </div>
+  </div>
+</section>
+
+<section id="my">
+  <h2>我的行程</h2><p class="sub" id="myHint">登入後可儲存、開啟與分享你規劃的行程。</p>
+  <div id="myTrips" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
+</section>
+
+<section id="admin" class="hidden">
+  <h2>後台管理儀表板</h2>
+  <p class="sub">管理用戶資料、檢視所有行程與平台使用分析。僅管理員可見。</p>
+  <div class="grid kpis" id="adminKpis"></div>
+  <div class="grid dash">
+    <div class="card"><h3>用戶角色分布</h3><div id="adminRoleChart"></div></div>
+    <div class="card"><h3>行程涵蓋地區分布</h3><div id="adminRegionChart"></div></div>
+    <div class="card"><h3>最常被排入的景點 TOP 8</h3><div id="adminPopular"></div></div>
+    <div class="card"><h3>每月註冊用戶</h3><div id="adminGrowth"></div></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>用戶資料管理</h3>
+    <div class="share-box" style="margin-bottom:12px"><input id="adminSearch" placeholder="搜尋姓名或 Email"><button class="btn ghost small" id="exportUsers">匯出 CSV</button></div>
+    <div style="overflow:auto"><table id="userTable"></table></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>全部用戶行程</h3><div style="overflow:auto"><table id="adminTripTable"></table></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="background:linear-gradient(120deg,#0e7c6b,#12a594);color:#fff">
+    <h2 style="margin-top:0;color:#fff">訂閱台灣旅遊靈感</h2>
+    <p>每月精選節慶、秘境與路線企劃，寄到你的信箱。</p>
+    <form id="newsForm" class="share-box"><input type="email" required id="newsEmail" placeholder="你的 Email"><button class="btn amber">訂閱</button></form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <b>島嶼漫遊 Formosa Go</b>
+  <p>景點照片為真實影像，來源包含 Wikimedia Commons 與公開旅遊網站，版權歸原作者所有。預算為每人門票／體驗估計，不含交通住宿，實際價格以現場公告為準。</p>
+  <p>本站部署於 GitHub Pages。登入、用戶與行程資料保存在使用者瀏覽器（localStorage）作為前端示範；正式營運建議串接後端資料庫與身分驗證服務。</p>
+</div></footer>
+
+<div class="modal" id="authModal"><div class="modal-box">
+  <div class="tabs"><button class="btn" id="tabLogin">登入</button><button class="btn ghost" id="tabRegister">註冊</button></div>
+  <form id="authForm">
+    <div class="row hidden" id="nameRow"><label>姓名</label><input id="authName" placeholder="你的名字"></div>
+    <div class="row"><label>Email</label><input id="authEmail" type="email" required placeholder="you@example.com"></div>
+    <div class="row"><label>密碼</label><input id="authPass" type="password" required minlength="6" placeholder="至少 6 碼"></div>
+    <p class="error" id="authError"></p>
+    <button class="btn" style="width:100%" id="authSubmit">登入</button>
+  </form>
+  <div class="notice" style="margin-top:14px">示範帳號<br>管理員：admin@formosago.tw / admin123<br>一般用戶：demo@formosago.tw / demo123</div>
+  <p style="text-align:center"><button class="btn ghost small" id="closeAuth">關閉</button></p>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const IMG={
+taipei101:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Taipei_101_from_Xiangshan_20240729.jpg/960px-Taipei_101_from_Xiangshan_20240729.jpg",
+jiufen:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Jiufen_Amei_Tea_House_08.23.jpg/960px-Jiufen_Amei_Tea_House_08.23.jpg",
+taroko:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Taroko_Gorge2.jpg/960px-Taroko_Gorge2.jpg",
+sunmoon:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Sun_Moon_Lake_%2840201321874%29.jpg/960px-Sun_Moon_Lake_%2840201321874%29.jpg",
+alishan:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/%E9%98%BF%E9%87%8C%E5%B1%B1%E5%B0%8F%E7%81%AB%E8%BB%8A_Alishan_Forest_Train_-_panoramio.jpg/960px-%E9%98%BF%E9%87%8C%E5%B1%B1%E5%B0%8F%E7%81%AB%E8%BB%8A_Alishan_Forest_Train_-_panoramio.jpg",
+kenting:"https://superalitravel.com/uploads/tours/tw-kenting-national-park.jpg",
+anping:"https://upload.wikimedia.org/wikipedia/commons/4/45/Fort_Zeelandia%2C_Anping_District%2C_Tainan_City_%28Taiwan%29.jpg",
+kaohsiung:"https://assets.tripbuilder.app/pictures/wikimedia/fw/commons/9/94/Kaohsiung_Dragon_and_Tiger_temple_in_Lotus_Lake.jpg",
+yehliu:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Queens_Head_Rock_Yeliu_North_Coast_Taiwan.jpg/960px-Queens_Head_Rock_Yeliu_North_Coast_Taiwan.jpg",
+shifen:"https://cdn1.matadornetwork.com/blogs/1/2014/03/Shifen-Waterfall-Taipei-Taiwan.jpeg",
+dihua:"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Buildings_along_Dihua_Street_07.23_%282%29.jpg/960px-Buildings_along_Dihua_Street_07.23_%282%29.jpg",
+rainbow:"https://upload.wikimedia.org/wikipedia/commons/d/db/Colorful_military_dependants%27_village.jpg",
+lukang:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Townhouses_in_Lokkang.JPG/960px-Townhouses_in_Lokkang.JPG",
+green:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Pekingese_Dog_Rock_on_Green_Island_in_Taitung_County.jpg/960px-Pekingese_Dog_Rock_on_Green_Island_in_Taitung_County.jpg",
+penghu:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Taiwan_Penghu.jpg/960px-Taiwan_Penghu.jpg",
+lanyang:"https://www.justaiwantour.com/wp-content/uploads/2025/05/Lanyang-Museum-in-Yilan-scaled.jpg",
+qixingtan:"https://guidetotaipei.com/sites/default/files/styles/article/public/images/destination/5274/Qixingtan-Beach-1.jpg?itok=czk4DmK5",
+taitung:"https://eng.taiwan.net.tw/att/1/big_scenic_spots/pic_A12-00329_8.jpg"};
+const SPOTS=[
+{id:"taipei101",name:"台北101與象山夜景",city:"台北市",region:"北部",cat:"城市地標",rating:4.8,price:600,hours:3,seasons:["春","秋","冬"],desc:"登高俯瞰台北盆地，傍晚從象山步道看101點燈最經典。",tags:["夜景","地標","攝影"]},
+{id:"jiufen",name:"九份山城老街",city:"新北市",region:"北部",cat:"老街文化",rating:4.7,price:300,hours:4,seasons:["春","秋","冬"],desc:"紅燈籠、茶樓與山海景色交織的礦業山城，芋圓與草仔粿必吃。",tags:["老街","茶樓","美食"]},
+{id:"yehliu",name:"野柳地質公園",city:"新北市",region:"北部",cat:"自然奇景",rating:4.6,price:120,hours:2,seasons:["春","秋"],desc:"女王頭與蕈狀岩構成的北海岸地質教室，海蝕地形世界級。",tags:["海景","地質","親子"]},
+{id:"shifen",name:"十分瀑布與平溪線",city:"新北市",region:"北部",cat:"自然奇景",rating:4.6,price:200,hours:4,seasons:["春","夏","秋"],desc:"台版尼加拉瀑布，搭平溪線小火車放天燈、逛鐵道老街。",tags:["瀑布","火車","天燈"]},
+{id:"dihua",name:"大稻埕迪化街",city:"台北市",region:"北部",cat:"老街文化",rating:4.6,price:250,hours:3,seasons:["春","秋","冬"],desc:"南北貨、布行與文創小店並存的百年商街，碼頭夕陽浪漫。",tags:["歷史","文創","美食"]},
+{id:"lanyang",name:"宜蘭蘭陽博物館",city:"宜蘭縣",region:"北部",cat:"藝文展館",rating:4.5,price:100,hours:2,seasons:["春","夏","秋","冬"],desc:"單面山造型建築本身就是展品，認識蘭陽平原的起點。",tags:["博物館","建築","親子"]},
+{id:"rainbow",name:"台中彩虹眷村",city:"台中市",region:"中部",cat:"藝文展館",rating:4.4,price:0,hours:1,seasons:["春","秋","冬"],desc:"彩虹爺爺筆下的繽紛眷村，牆面塗鴉處處是拍照點。",tags:["塗鴉","拍照","免費"]},
+{id:"sunmoon",name:"日月潭環湖",city:"南投縣",region:"中部",cat:"湖光山色",rating:4.8,price:800,hours:6,seasons:["春","秋","冬"],desc:"騎單車環湖、搭纜車與遊船，晨霧中的潭面如水墨畫。",tags:["湖景","單車","纜車"]},
+{id:"lukang",name:"鹿港老街與天后宮",city:"彰化縣",region:"中部",cat:"老街文化",rating:4.6,price:200,hours:3,seasons:["春","秋","冬"],desc:"摸乳巷、九曲巷與百年餅店，台灣傳統聚落保存典範。",tags:["古蹟","小吃","廟宇"]},
+{id:"alishan",name:"阿里山森林鐵路",city:"嘉義縣",region:"南部",cat:"湖光山色",rating:4.8,price:900,hours:8,seasons:["春","秋","冬"],desc:"小火車穿越雲海與神木群，祝山日出是台灣必看清單。",tags:["日出","森林","火車"]},
+{id:"anping",name:"台南安平古堡",city:"台南市",region:"南部",cat:"歷史古蹟",rating:4.6,price:70,hours:2,seasons:["春","秋","冬"],desc:"荷蘭人建的熱蘭遮城，串聯安平老街、樹屋與夕陽平台。",tags:["古堡","歷史","小吃"]},
+{id:"kaohsiung",name:"高雄蓮池潭龍虎塔",city:"高雄市",region:"南部",cat:"歷史古蹟",rating:4.5,price:0,hours:2,seasons:["春","秋","冬"],desc:"入龍口出虎口祈福，環潭廟宇與左營舊城一併走訪。",tags:["廟宇","免費","拍照"]},
+{id:"kenting",name:"墾丁國家公園",city:"屏東縣",region:"南部",cat:"海島海岸",rating:4.7,price:500,hours:8,seasons:["春","夏","秋"],desc:"南灣戲水、鵝鑾鼻燈塔與龍磐草原，台灣最南端的熱帶風情。",tags:["海灘","燈塔","浮潛"]},
+{id:"taroko",name:"太魯閣峽谷",city:"花蓮縣",region:"東部",cat:"自然奇景",rating:4.9,price:300,hours:6,seasons:["春","秋","冬"],desc:"大理石峽谷與燕子口、九曲洞，世界級地質景觀。請留意園區開放資訊。",tags:["峽谷","步道","地質"]},
+{id:"qixingtan",name:"花蓮七星潭",city:"花蓮縣",region:"東部",cat:"海島海岸",rating:4.7,price:0,hours:2,seasons:["春","夏","秋"],desc:"月牙形礫石海灣，聽浪、疊石、看太平洋日出。",tags:["海景","日出","免費"]},
+{id:"taitung",name:"台東池上伯朗大道",city:"台東縣",region:"東部",cat:"湖光山色",rating:4.7,price:350,hours:3,seasons:["春","夏","秋"],desc:"稻浪間的筆直大道與金城武樹，騎單車享受縱谷慢活。",tags:["稻田","單車","慢活"]},
+{id:"green",name:"綠島朝日溫泉",city:"台東縣",region:"離島",cat:"海島海岸",rating:4.7,price:1200,hours:8,seasons:["春","夏","秋"],desc:"世界級海底溫泉、浮潛看珊瑚與哈巴狗岩，夜晚還有梅花鹿。",tags:["溫泉","浮潛","離島"]},
+{id:"penghu",name:"澎湖跨海大橋與玄武岩",city:"澎湖縣",region:"離島",cat:"海島海岸",rating:4.7,price:1000,hours:8,seasons:["春","夏","秋"],desc:"柱狀玄武岩、雙心石滬與花火節，跳島玩水首選。",tags:["跳島","玄武岩","花火"]}];
+SPOTS.forEach(s=>s.img=IMG[s.id]);
+const ROUTES=[
+{title:"北台灣經典 2 日",desc:"台北101夜景 → 大稻埕 → 九份山城 → 十分瀑布",days:2,items:[["taipei101",1],["dihua",1],["jiufen",2],["shifen",2]]},
+{title:"中台灣湖光老街 2 日",desc:"彩虹眷村 → 鹿港老街 → 日月潭環湖",days:2,items:[["rainbow",1],["lukang",1],["sunmoon",2]]},
+{title:"南台灣古都海岸 3 日",desc:"安平古堡 → 蓮池潭 → 墾丁國家公園",days:3,items:[["anping",1],["kaohsiung",2],["kenting",3]]},
+{title:"東海岸山海 3 日",desc:"七星潭 → 太魯閣 → 池上伯朗大道",days:3,items:[["qixingtan",1],["taroko",2],["taitung",3]]}];
+const $=id=>document.getElementById(id);
+const money=n=>"NT$ "+Math.round(n).toLocaleString("zh-TW");
+const avg=(a,f)=>a.length?a.reduce((s,x)=>s+f(x),0)/a.length:0;
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3200)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+/* ---------- storage / auth ---------- */
+const DB={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+function hash(p){let h=5381;for(let i=0;i<p.length;i++)h=((h<<5)+h+p.charCodeAt(i))>>>0;return "h"+h.toString(36)}
+function seed(){
+ if(!localStorage.getItem("tw_users_v1")){
+  const now=Date.now(),day=864e5;
+  DB.set("tw_users_v1",[
+   {id:"u-admin",name:"平台管理員",email:"admin@formosago.tw",pass:hash("admin123"),role:"admin",status:"active",createdAt:now-120*day},
+   {id:"u-demo",name:"示範旅客",email:"demo@formosago.tw",pass:hash("demo123"),role:"user",status:"active",createdAt:now-45*day},
+   {id:"u-s1",name:"林小芬",email:"fen@example.com",pass:hash("demo123"),role:"user",status:"active",createdAt:now-30*day},
+   {id:"u-s2",name:"陳志豪",email:"hao@example.com",pass:hash("demo123"),role:"user",status:"active",createdAt:now-12*day},
+   {id:"u-s3",name:"王美玲",email:"mei@example.com",pass:hash("demo123"),role:"user",status:"suspended",createdAt:now-5*day}]);
+ }
+ if(!localStorage.getItem("tw_trips_v1")){
+  DB.set("tw_trips_v1",[
+   {id:"t-seed1",ownerId:"u-demo",ownerName:"示範旅客",title:"北台灣週末小旅行",date:"",days:2,people:2,items:[{id:"jiufen",day:1},{id:"shifen",day:1},{id:"taipei101",day:2}],createdAt:Date.now()-864e5*3},
+   {id:"t-seed2",ownerId:"u-s1",ownerName:"林小芬",title:"日月潭放空之旅",date:"",days:2,people:4,items:[{id:"sunmoon",day:1},{id:"rainbow",day:2}],createdAt:Date.now()-864e5*2}]);
+ }
+}
+seed();
+const users=()=>DB.get("tw_users_v1",[]), saveUsers=u=>DB.set("tw_users_v1",u);
+const trips=()=>DB.get("tw_trips_v1",[]), saveTrips=t=>DB.set("tw_trips_v1",t);
+const currentUser=()=>users().find(u=>u.id===localStorage.getItem("tw_session"))||null;
+</script>
+<script>
+/* ---------- dashboard ---------- */
+let itin=[]; // {id,day}
+function fillSelect(id,vals){const el=$(id);vals.forEach(v=>{const o=document.createElement("option");o.value=o.textContent=v;el.appendChild(o)})}
+fillSelect("fRegion",[...new Set(SPOTS.map(s=>s.region))]);
+fillSelect("fCat",[...new Set(SPOTS.map(s=>s.cat))]);
+function filtered(){
+ const q=$("fSearch").value.trim(),r=$("fRegion").value,c=$("fCat").value,se=$("fSeason").value,
+ p=+$("fPrice").value,rt=+$("fRating").value,sort=$("fSort").value;
+ $("priceLabel").textContent="（"+money(p)+"）";
+ let a=SPOTS.filter(s=>(!q||(s.name+s.city+s.desc+s.tags.join()).includes(q))&&(!r||s.region===r)&&(!c||s.cat===c)&&(!se||s.seasons.includes(se))&&s.price<=p&&s.rating>=rt);
+ const by={rating:(x,y)=>y.rating-x.rating,priceAsc:(x,y)=>x.price-y.price,priceDesc:(x,y)=>y.price-x.price,hours:(x,y)=>y.hours-x.hours};
+ return a.sort(by[sort]);
+}
+function bars(el,rows,max,fmt){$(el).innerHTML=rows.length?rows.map(([k,v])=>`<div class="bar-row"><span>${esc(k)}</span><div class="bar"><i style="width:${max?Math.max(4,v/max*100):0}%"></i></div><b>${fmt(v)}</b></div>`).join(""):'<p class="meta">無資料</p>'}
+function group(a,key){const m={};a.forEach(s=>{(m[s[key]]=m[s[key]]||[]).push(s)});return m}
+function renderDashboard(){
+ const a=filtered();
+ $("kpis").innerHTML=[
+  [a.length+" 個","符合條件景點"],[avg(a,s=>s.rating).toFixed(2)+" ★","平均評分"],
+  [money(avg(a,s=>s.price)),"平均每人預算"],[avg(a,s=>s.hours).toFixed(1)+" 小時","平均停留時間"],
+  [new Set(a.map(s=>s.city)).size+" 個縣市","涵蓋縣市"]
+ ].map(([v,l])=>`<div class="card kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+ const rg=group(a,"region");
+ bars("chartRegion",Object.entries(rg).map(([k,v])=>[k+"（★"+avg(v,s=>s.rating).toFixed(1)+"）",v.length]),Math.max(1,...Object.values(rg).map(v=>v.length)),v=>v+" 個");
+ const cg=group(a,"cat");
+ const catRows=Object.entries(cg).map(([k,v])=>[k,avg(v,s=>s.price)]).sort((x,y)=>y[1]-x[1]);
+ bars("chartCat",catRows,Math.max(1,...catRows.map(r=>r[1])),v=>money(v));
+ // scatter
+ const W=340,H=220,pad=34,maxP=Math.max(200,...a.map(s=>s.price));
+ const pts=a.map(s=>{const x=pad+s.price/maxP*(W-pad-12),y=H-28-(s.rating-4.2)/0.8*(H-56);
+  return `<circle cx="${x}" cy="${y}" r="6" fill="#0e7c6b" opacity=".75"><title>${esc(s.name)} ${money(s.price)} ★${s.rating}</title></circle>`}).join("");
+ $("chartScatter").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${pad}" y1="${H-28}" x2="${W-8}" y2="${H-28}" stroke="#ccc"/><line x1="${pad}" y1="10" x2="${pad}" y2="${H-28}" stroke="#ccc"/><text x="${pad}" y="${H-8}">NT$0</text><text x="${W-70}" y="${H-8}">${money(maxP)}</text><text x="2" y="18">★5.0</text><text x="2" y="${H-30}">★4.2</text>${pts}</svg>`;
+ // heatmap (all spots, so cross-filter stays usable)
+ const regions=[...new Set(SPOTS.map(s=>s.region))],cats=[...new Set(SPOTS.map(s=>s.cat))];
+ let h="<table class='heat'><tr><th></th>"+cats.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+ regions.forEach(r=>{h+=`<tr><th>${r}</th>`+cats.map(c=>{const n=SPOTS.filter(s=>s.region===r&&s.cat===c).length;
+  const bg=n?`background:rgba(14,124,107,${.15+n*.22});color:${n>1?"#fff":"#17332e"}`:"color:#bbb";
+  return `<td style="${bg}" data-r="${r}" data-c="${c}" title="${r} × ${c}">${n||"·"}</td>`}).join("")+"</tr>"});
+ $("chartHeat").innerHTML=h+"</table>";
+ document.querySelectorAll(".heat td").forEach(td=>td.onclick=()=>{$("fRegion").value=td.dataset.r;$("fCat").value=td.dataset.c;renderDashboard();$("spots").scrollIntoView({behavior:"smooth"})});
+ renderSpots(a);
+}
+function renderSpots(a){
+ $("noSpot").classList.toggle("hidden",a.length>0);
+ $("spotGrid").innerHTML=a.map(s=>`<article class="card spot">
+  <img src="${s.img}" alt="${esc(s.name)}真實照片" loading="lazy">
+  <div class="body"><div class="meta">${s.region} · ${s.city} · ${s.cat}</div><h3>${esc(s.name)}</h3>
+  <div>★ <b>${s.rating}</b>　<span class="meta">建議停留 ${s.hours} 小時 · 適合${s.seasons.join("、")}季</span></div>
+  <p class="meta" style="margin:0">${esc(s.desc)}</p>
+  <div class="tags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+  <div class="foot"><span class="price">${s.price?money(s.price)+"/人":"免費"}</span>
+  <button class="btn small" onclick="addSpot('${s.id}')">加入行程</button></div></div></article>`).join("");
+}
+["fSearch","fRegion","fCat","fSeason","fSort","fPrice","fRating"].forEach(id=>$(id).addEventListener("input",renderDashboard));
+$("resetFilter").onclick=()=>{["fSearch"].forEach(i=>$(i).value="");["fRegion","fCat","fSeason","fRating"].forEach(i=>$(i).value=i==="fRating"?"0":"");$("fPrice").value=1500;$("fSort").value="rating";renderDashboard()};
+/* ---------- routes & planner ---------- */
+$("routes").innerHTML=ROUTES.map((r,i)=>{const first=SPOTS.find(s=>s.id===r.items[0][0]);
+ return `<div class="card route"><img src="${first.img}" alt="${esc(r.title)}"><h3 style="margin-top:12px">${r.title}</h3><p class="meta">${r.desc}</p><button class="btn small" onclick="applyRoute(${i})">套用這條路線</button></div>`}).join("");
+window.applyRoute=i=>{const r=ROUTES[i];$("tripTitle").value=r.title;$("tripDays").value=r.days;itin=r.items.map(([id,day])=>({id,day}));renderItin();$("planner").scrollIntoView({behavior:"smooth"});toast("已套用「"+r.title+"」，可再調整天數與順序")};
+window.addSpot=id=>{if(itin.some(x=>x.id===id)){toast("這個景點已在行程中");return}
+ itin.push({id,day:1});renderItin();toast("已加入行程："+SPOTS.find(s=>s.id===id).name)};
+window.removeSpot=i=>{itin.splice(i,1);renderItin()};
+window.moveSpot=(i,d)=>{const j=i+d;if(j<0||j>=itin.length)return;[itin[i],itin[j]]=[itin[j],itin[i]];renderItin()};
+window.setDay=(i,v)=>{itin[i].day=+v;renderItin()};
+function tripData(){return{title:$("tripTitle").value.trim()||"我的台灣小旅行",date:$("tripDate").value,days:+$("tripDays").value,people:+$("tripPeople").value,items:itin}}
+function tripCost(t){const per=t.items.reduce((sum,x)=>{const s=SPOTS.find(v=>v.id===x.id);return sum+(s?s.price:0)},0);
+ return{per,total:per*t.people,hours:t.items.reduce((sum,x)=>{const s=SPOTS.find(v=>v.id===x.id);return sum+(s?s.hours:0)},0)}}
+function renderItin(){
+ const days=+$("tripDays").value;
+ $("emptyItin").style.display=itin.length?"none":"block";
+ let h="";
+ for(let d=1;d<=days;d++){
+  const items=itin.map((x,i)=>({x,i})).filter(o=>o.x.day===d);
+  h+=`<div class="day-title">第 ${d} 天${$("tripDate").value?" · "+new Date(new Date($("tripDate").value).getTime()+(d-1)*864e5).toLocaleDateString("zh-TW"):""}（${items.length} 個景點）</div>`;
+  h+=items.map(({x,i})=>{const s=SPOTS.find(v=>v.id===x.id);return `<div class="itin-item"><img src="${s.img}" alt="">
+   <div style="flex:1"><b>${esc(s.name)}</b><div class="meta">${s.city} · ${s.hours} 小時 · ${s.price?money(s.price):"免費"}</div></div>
+   <select onchange="setDay(${i},this.value)">${Array.from({length:days},(_,k)=>`<option value="${k+1}" ${x.day===k+1?"selected":""}>第 ${k+1} 天</option>`).join("")}</select>
+   <button class="btn ghost small" onclick="moveSpot(${i},-1)">↑</button><button class="btn ghost small" onclick="moveSpot(${i},1)">↓</button>
+   <button class="btn danger small" onclick="removeSpot(${i})">移除</button></div>`}).join("")||'<p class="meta">這天還沒有安排景點。</p>';
+ }
+ const unassigned=itin.filter(x=>x.day>days);
+ if(unassigned.length)h+='<p class="notice">有景點排在目前天數之外，請調整天數或重新分配。</p>';
+ $("itinList").innerHTML=h;
+ const t=tripData(),c=tripCost(t),regions=[...new Set(itin.map(x=>SPOTS.find(s=>s.id===x.id)?.region).filter(Boolean))];
+ $("tripSummary").innerHTML=`<div class="grid kpis" style="grid-template-columns:1fr 1fr">
+  <div class="kpi"><b>${itin.length}</b><span>景點數</span></div><div class="kpi"><b>${c.hours} 小時</b><span>總停留時間</span></div>
+  <div class="kpi"><b>${money(c.per)}</b><span>每人景點預算</span></div><div class="kpi"><b>${money(c.total)}</b><span>${t.people} 人總預算</span></div></div>
+  <p class="meta">涵蓋地區：${regions.join("、")||"—"}<br>平均每天 ${(c.hours/Math.max(1,t.days)).toFixed(1)} 小時行程${c.hours/t.days>9?"，偏緊湊，建議增加天數":"，節奏舒適"}。</p>`;
+}
+["tripDays","tripPeople","tripDate","tripTitle"].forEach(id=>$(id).addEventListener("input",renderItin));
+$("clearTrip").onclick=()=>{itin=[];$("shareUrl").value="";renderItin()};
+/* ---------- share / save ---------- */
+function encodeTrip(t){return btoa(unescape(encodeURIComponent(JSON.stringify(t))))}
+function decodeTrip(s){return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function shareLink(t){return location.origin+location.pathname+"#share="+encodeTrip(t)}
+$("shareTrip").onclick=async()=>{if(!itin.length){toast("請先加入至少一個景點");return}
+ const url=shareLink(tripData());$("shareUrl").value=url;
+ try{await navigator.clipboard.writeText(url);toast("分享網址已複製，朋友點開即可在線上看行程")}catch(e){$("shareUrl").select();toast("分享網址已產生，請手動複製")}};
+$("copyShare").onclick=async()=>{if(!$("shareUrl").value){toast("請先產生分享網址");return}
+ try{await navigator.clipboard.writeText($("shareUrl").value);toast("已複製分享網址")}catch(e){$("shareUrl").select()}};
+$("saveTrip").onclick=()=>{const u=currentUser();if(!u){openAuth("login");toast("請先登入，才能儲存行程");return}
+ if(!itin.length){toast("請先加入至少一個景點");return}
+ const all=trips();all.unshift({id:"t"+Date.now(),ownerId:u.id,ownerName:u.name,...tripData(),createdAt:Date.now()});
+ saveTrips(all);renderMy();renderAdmin();toast("行程已儲存到「我的行程」")};
+function tripCard(t,actions){
+ const c=tripCost(t);
+ const daysHtml=Array.from({length:t.days},(_,d)=>{const items=t.items.filter(x=>x.day===d+1);
+  return `<div class="day-title">第 ${d+1} 天</div>`+(items.map(x=>{const s=SPOTS.find(v=>v.id===x.id);
+   return s?`<div class="itin-item"><img src="${s.img}" alt=""><div><b>${esc(s.name)}</b><div class="meta">${s.city} · ${s.hours} 小時 · ${s.price?money(s.price):"免費"}</div></div></div>`:""}).join("")||'<p class="meta">未安排</p>')}).join("");
+ return `<div class="card"><h3>${esc(t.title)}</h3><p class="meta">${t.date?esc(t.date)+" 出發 · ":""}${t.days} 天 · ${t.people} 人 · 總預算 ${money(c.total)}${t.ownerName?" · 規劃者 "+esc(t.ownerName):""}</p>${daysHtml}${actions||""}</div>`;
+}
+function renderShared(){
+ if(!location.hash.startsWith("#share="))return;
+ try{const t=decodeTrip(location.hash.slice(7));
+  $("shared").classList.remove("hidden");
+  $("sharedView").innerHTML=tripCard(t,`<p><button class="btn" id="copyShared">複製成我的行程</button></p>`);
+  $("copyShared").onclick=()=>{$("tripTitle").value=t.title;$("tripDate").value=t.date||"";$("tripDays").value=Math.min(5,t.days);$("tripPeople").value=Math.min(6,t.people);itin=t.items.filter(x=>SPOTS.some(s=>s.id===x.id));renderItin();$("planner").scrollIntoView({behavior:"smooth"});toast("已複製到規劃器")};
+  $("shared").scrollIntoView();
+ }catch(e){toast("分享網址格式不正確")}
+}
+window.addEventListener("hashchange",renderShared);
+</script>
+<script>
+/* ---------- auth ---------- */
+let authMode="login";
+function openAuth(mode){authMode=mode;$("authModal").classList.add("open");syncAuth()}
+function syncAuth(){const login=authMode==="login";
+ $("tabLogin").className="btn"+(login?"":" ghost");$("tabRegister").className="btn"+(login?" ghost":"");
+ $("nameRow").classList.toggle("hidden",login);$("authSubmit").textContent=login?"登入":"註冊並登入";$("authError").textContent=""}
+$("loginBtn").onclick=()=>openAuth("login");
+$("tabLogin").onclick=()=>{authMode="login";syncAuth()};
+$("tabRegister").onclick=()=>{authMode="register";syncAuth()};
+$("closeAuth").onclick=()=>$("authModal").classList.remove("open");
+$("authModal").addEventListener("click",e=>{if(e.target.id==="authModal")$("authModal").classList.remove("open")});
+$("authForm").onsubmit=e=>{e.preventDefault();
+ const email=$("authEmail").value.trim().toLowerCase(),pass=$("authPass").value;let all=users();
+ if(authMode==="register"){
+  const name=$("authName").value.trim();
+  if(!name){$("authError").textContent="請輸入姓名";return}
+  if(all.some(u=>u.email===email)){$("authError").textContent="這個 Email 已註冊，請直接登入";return}
+  const u={id:"u"+Date.now(),name,email,pass:hash(pass),role:"user",status:"active",createdAt:Date.now()};
+  all.push(u);saveUsers(all);localStorage.setItem("tw_session",u.id);
+  toast("註冊成功，歡迎 "+name);
+ }else{
+  const u=all.find(x=>x.email===email&&x.pass===hash(pass));
+  if(!u){$("authError").textContent="Email 或密碼不正確";return}
+  if(u.status!=="active"){$("authError").textContent="此帳號已被停用，請聯絡管理員";return}
+  localStorage.setItem("tw_session",u.id);toast("歡迎回來，"+u.name);
+ }
+ $("authModal").classList.remove("open");renderAuth();renderMy();renderAdmin();
+};
+$("logoutBtn").onclick=()=>{localStorage.removeItem("tw_session");renderAuth();renderMy();renderAdmin();toast("已登出")};
+function renderAuth(){const u=currentUser();
+ $("userChip").textContent=u?("👤 "+u.name+(u.role==="admin"?"（管理員）":"")):"";
+ $("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);
+ $("adminLink").classList.toggle("hidden",!(u&&u.role==="admin"));
+ $("admin").classList.toggle("hidden",!(u&&u.role==="admin"));
+}
+/* ---------- my trips ---------- */
+window.openMyTrip=id=>{const t=trips().find(x=>x.id===id);if(!t)return;
+ $("tripTitle").value=t.title;$("tripDate").value=t.date||"";$("tripDays").value=Math.min(5,t.days);$("tripPeople").value=Math.min(6,t.people);
+ itin=JSON.parse(JSON.stringify(t.items));renderItin();$("planner").scrollIntoView({behavior:"smooth"})};
+window.shareMyTrip=async id=>{const t=trips().find(x=>x.id===id);if(!t)return;const url=shareLink(t);
+ try{await navigator.clipboard.writeText(url);toast("分享網址已複製")}catch(e){prompt("複製分享網址：",url)}};
+window.deleteMyTrip=id=>{if(!confirm("確定刪除這個行程？"))return;saveTrips(trips().filter(t=>t.id!==id));renderMy();renderAdmin();toast("行程已刪除")};
+function renderMy(){const u=currentUser();
+ if(!u){$("myHint").textContent="登入後可儲存、開啟與分享你規劃的行程。";$("myTrips").innerHTML="";return}
+ const mine=trips().filter(t=>t.ownerId===u.id);
+ $("myHint").textContent=u.name+"，你共有 "+mine.length+" 個已儲存行程。";
+ $("myTrips").innerHTML=mine.length?mine.map(t=>tripCard(t,`<p style="display:flex;gap:8px;flex-wrap:wrap">
+  <button class="btn small" onclick="openMyTrip('${t.id}')">開啟編輯</button>
+  <button class="btn amber small" onclick="shareMyTrip('${t.id}')">複製分享網址</button>
+  <button class="btn danger small" onclick="deleteMyTrip('${t.id}')">刪除</button></p>`)).join("")
+  :'<p class="notice">還沒有儲存的行程，去上方規劃器排一個吧。</p>';
+}
+/* ---------- admin ---------- */
+window.adminToggleStatus=id=>{const all=users();const u=all.find(x=>x.id===id);if(!u)return;
+ u.status=u.status==="active"?"suspended":"active";saveUsers(all);renderAdmin();toast(u.name+" 已"+(u.status==="active"?"啟用":"停用"))};
+window.adminSetRole=(id,role)=>{const all=users();const u=all.find(x=>x.id===id);if(!u)return;u.role=role;saveUsers(all);renderAdmin();renderAuth();toast(u.name+" 角色已改為 "+(role==="admin"?"管理員":"一般用戶"))};
+window.adminDeleteUser=id=>{const me=currentUser();if(me&&me.id===id){toast("不能刪除自己目前登入的帳號");return}
+ if(!confirm("確定刪除此用戶？其行程也會一併刪除。"))return;
+ saveUsers(users().filter(u=>u.id!==id));saveTrips(trips().filter(t=>t.ownerId!==id));renderAdmin();renderMy();toast("用戶已刪除")};
+window.adminDeleteTrip=id=>{if(!confirm("確定刪除此行程？"))return;saveTrips(trips().filter(t=>t.id!==id));renderAdmin();renderMy();toast("行程已刪除")};
+function renderAdmin(){const me=currentUser();if(!me||me.role!=="admin")return;
+ const allU=users(),allT=trips(),news=DB.get("tw_news",[]);
+ const totalBudget=allT.reduce((s,t)=>s+tripCost(t).total,0);
+ $("adminKpis").innerHTML=[
+  [allU.length+" 人","註冊用戶"],[allU.filter(u=>u.status==="active").length+" 人","啟用中帳號"],
+  [allT.length+" 趟","已儲存行程"],[money(totalBudget),"行程總預算"],[news.length+" 人","電子報訂閱"]
+ ].map(([v,l])=>`<div class="card kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+ const roles=[["管理員",allU.filter(u=>u.role==="admin").length],["一般用戶",allU.filter(u=>u.role!=="admin").length]];
+ bars("adminRoleChart",roles,Math.max(1,...roles.map(r=>r[1])),v=>v+" 人");
+ const regionCount={};allT.forEach(t=>t.items.forEach(x=>{const s=SPOTS.find(v=>v.id===x.id);if(s)regionCount[s.region]=(regionCount[s.region]||0)+1}));
+ const rr=Object.entries(regionCount).sort((a,b)=>b[1]-a[1]);
+ bars("adminRegionChart",rr,Math.max(1,...rr.map(r=>r[1])),v=>v+" 次");
+ const pop={};allT.forEach(t=>t.items.forEach(x=>{const s=SPOTS.find(v=>v.id===x.id);if(s)pop[s.name]=(pop[s.name]||0)+1}));
+ const pr=Object.entries(pop).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ bars("adminPopular",pr,Math.max(1,...pr.map(r=>r[1])),v=>v+" 次");
+ const months={};allU.forEach(u=>{const d=new Date(u.createdAt);const k=d.getFullYear()+"/"+(d.getMonth()+1);months[k]=(months[k]||0)+1});
+ const mr=Object.entries(months).sort();
+ bars("adminGrowth",mr,Math.max(1,...mr.map(r=>r[1])),v=>v+" 人");
+ const q=($("adminSearch").value||"").trim().toLowerCase();
+ const shown=allU.filter(u=>!q||u.name.toLowerCase().includes(q)||u.email.includes(q));
+ $("userTable").innerHTML="<tr><th>姓名</th><th>Email</th><th>角色</th><th>狀態</th><th>註冊日期</th><th>行程數</th><th>操作</th></tr>"+
+  shown.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td>
+   <td><select onchange="adminSetRole('${u.id}',this.value)" style="width:110px"><option value="user" ${u.role==="user"?"selected":""}>一般用戶</option><option value="admin" ${u.role==="admin"?"selected":""}>管理員</option></select></td>
+   <td>${u.status==="active"?"✅ 啟用":"⛔ 停用"}</td><td>${new Date(u.createdAt).toLocaleDateString("zh-TW")}</td>
+   <td>${allT.filter(t=>t.ownerId===u.id).length}</td>
+   <td style="white-space:nowrap"><button class="btn ghost small" onclick="adminToggleStatus('${u.id}')">${u.status==="active"?"停用":"啟用"}</button>
+   <button class="btn danger small" onclick="adminDeleteUser('${u.id}')">刪除</button></td></tr>`).join("");
+ $("adminTripTable").innerHTML="<tr><th>行程</th><th>用戶</th><th>天數/人數</th><th>景點</th><th>總預算</th><th>操作</th></tr>"+
+  allT.map(t=>`<tr><td><b>${esc(t.title)}</b></td><td>${esc(t.ownerName||"")}</td><td>${t.days} 天 / ${t.people} 人</td>
+   <td>${t.items.map(x=>SPOTS.find(s=>s.id===x.id)?.name).filter(Boolean).join("、")}</td><td>${money(tripCost(t).total)}</td>
+   <td style="white-space:nowrap"><button class="btn ghost small" onclick="shareMyTrip('${t.id}')">分享網址</button>
+   <button class="btn danger small" onclick="adminDeleteTrip('${t.id}')">刪除</button></td></tr>`).join("");
+}
+$("adminSearch").addEventListener("input",renderAdmin);
+$("exportUsers").onclick=()=>{const csv="姓名,Email,角色,狀態,註冊日期\n"+users().map(u=>[u.name,u.email,u.role,u.status,new Date(u.createdAt).toISOString()].join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="users.csv";a.click();toast("用戶 CSV 已匯出")};
+$("newsForm").onsubmit=e=>{e.preventDefault();const list=DB.get("tw_news",[]);const em=$("newsEmail").value.trim();
+ if(!list.includes(em))list.push(em);DB.set("tw_news",list);$("newsEmail").value="";renderAdmin();toast("訂閱成功，台灣旅遊靈感即將送達")};
+/* ---------- init ---------- */
+renderDashboard();renderItin();renderAuth();renderMy();renderAdmin();renderShared();
+</script>
+</body>
+</html>
