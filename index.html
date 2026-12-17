@@ -63,7 +63,7 @@ svg text{font-size:11px;fill:var(--muted)}
   <a class="logo" href="#top">島嶼漫遊 <span>Formosa Go</span></a>
   <nav>
     <a href="#dashboard">分析儀表板</a><a href="#spots">特色景點</a><a href="#planner">行程規劃</a>
-    <a href="#my">我的行程</a><a href="#admin" id="adminLink" class="hidden">後台管理</a>
+    <a href="#my">我的行程</a><a href="admin.html" id="adminLink">後台管理</a>
   </nav>
   <span id="userChip" class="meta"></span>
   <button class="btn ghost small" id="loginBtn">登入 / 註冊</button>
@@ -424,7 +424,6 @@ $("logoutBtn").onclick=()=>{localStorage.removeItem("tw_session");renderAuth();r
 function renderAuth(){const u=currentUser();
  $("userChip").textContent=u?("👤 "+u.name+(u.role==="admin"?"（管理員）":"")):"";
  $("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);
- $("adminLink").classList.toggle("hidden",!(u&&u.role==="admin"));
  $("admin").classList.toggle("hidden",!(u&&u.role==="admin"));
 }
 /* ---------- my trips ---------- */

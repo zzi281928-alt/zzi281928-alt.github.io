@@ -18,3 +18,7 @@
 純前端靜態網站（單一 index.html），適合 GitHub Pages。
 用戶、行程與訂閱資料保存在瀏覽器 localStorage 作為前端示範；正式營運請串接後端資料庫與身分驗證服務（如 Supabase / Firebase），切勿將示範密碼用於正式環境。
 景點照片為真實影像，來源包含 Wikimedia Commons 與公開旅遊網站，版權歸原作者所有。
+
+## 後台管理儀表板
+- 網址：https://zzi281928-alt.github.io/admin.html
+- 管理員登入後可檢視 KPI 與圖表，管理用戶（新增、角色、停用、重設密碼、刪除、CSV 匯出）、行程與電子報訂閱，並可登出。
