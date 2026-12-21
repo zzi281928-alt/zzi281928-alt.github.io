@@ -190,7 +190,6 @@ svg text{font-size:11px;fill:var(--muted)}
     <p class="error" id="authError"></p>
     <button class="btn" style="width:100%" id="authSubmit">登入</button>
   </form>
-  <div class="notice" style="margin-top:14px">示範帳號<br>管理員：admin@formosago.tw / admin123<br>一般用戶：demo@formosago.tw / demo123</div>
   <p style="text-align:center"><button class="btn ghost small" id="closeAuth">關閉</button></p>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -251,11 +250,11 @@ function seed(){
  if(!localStorage.getItem("tw_users_v1")){
   const now=Date.now(),day=864e5;
   DB.set("tw_users_v1",[
-   {id:"u-admin",name:"平台管理員",email:"admin@formosago.tw",pass:hash("admin123"),role:"admin",status:"active",createdAt:now-120*day},
-   {id:"u-demo",name:"示範旅客",email:"demo@formosago.tw",pass:hash("demo123"),role:"user",status:"active",createdAt:now-45*day},
-   {id:"u-s1",name:"林小芬",email:"fen@example.com",pass:hash("demo123"),role:"user",status:"active",createdAt:now-30*day},
-   {id:"u-s2",name:"陳志豪",email:"hao@example.com",pass:hash("demo123"),role:"user",status:"active",createdAt:now-12*day},
-   {id:"u-s3",name:"王美玲",email:"mei@example.com",pass:hash("demo123"),role:"user",status:"suspended",createdAt:now-5*day}]);
+   {id:"u-admin",name:"平台管理員",email:"admin@formosago.tw",pass:"h1qrxemb",role:"admin",status:"active",createdAt:now-120*day},
+   {id:"u-demo",name:"示範旅客",email:"demo@formosago.tw",pass:"h1ke12tq",role:"user",status:"suspended",createdAt:now-45*day},
+   {id:"u-s1",name:"林小芬",email:"fen@example.com",pass:"hbr1a0j",role:"user",status:"active",createdAt:now-30*day},
+   {id:"u-s2",name:"陳志豪",email:"hao@example.com",pass:"hwid07p",role:"user",status:"active",createdAt:now-12*day},
+   {id:"u-s3",name:"王美玲",email:"mei@example.com",pass:"h1n9pyk4",role:"user",status:"suspended",createdAt:now-5*day}]);
  }
  if(!localStorage.getItem("tw_trips_v1")){
   DB.set("tw_trips_v1",[
@@ -264,6 +263,7 @@ function seed(){
  }
 }
 seed();
+(function(){try{var a=DB.get("tw_users_v1",[]),changed=false;a.forEach(function(u){if(u.email==="admin@formosago.tw"&&u.pass==="h6quw9w"){u.pass="h1qrxemb";changed=true}if(u.pass==="h2ib49s"){u.pass="h1ke12tq";if(u.email==="demo@formosago.tw")u.status="suspended";changed=true}});if(changed)DB.set("tw_users_v1",a)}catch(e){}})();
 const users=()=>DB.get("tw_users_v1",[]), saveUsers=u=>DB.set("tw_users_v1",u);
 const trips=()=>DB.get("tw_trips_v1",[]), saveTrips=t=>DB.set("tw_trips_v1",t);
 const currentUser=()=>users().find(u=>u.id===localStorage.getItem("tw_session"))||null;

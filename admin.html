@@ -38,9 +38,9 @@ input,select{padding:10px 12px;border:1px solid #cfd8d2;border-radius:12px;backg
 <section id="loginView" class="login-wrap hidden"><div class="login-box">
   <div style="font-size:24px;font-weight:900">島嶼漫遊 <span style="color:var(--teal)">Formosa Go</span></div>
   <h1 style="font-size:26px;margin-top:10px">後台管理登入</h1>
-  <p class="sub">請使用管理員帳號登入。示範帳號：admin@formosago.tw / admin123</p>
+  <p class="sub">請使用管理員帳號登入。</p>
   <form id="loginForm">
-    <label>Email</label><input id="loginEmail" type="email" required value="admin@formosago.tw">
+    <label>Email</label><input id="loginEmail" type="email" required placeholder="管理員 Email">
     <label>密碼</label><input id="loginPass" type="password" required placeholder="請輸入密碼">
     <p class="error" id="loginError"></p>
     <button class="btn" style="width:100%">登入後台</button>
@@ -105,7 +105,7 @@ input,select{padding:10px 12px;border:1px solid #cfd8d2;border-radius:12px;backg
 
   <section id="newsletter" class="card">
     <h2>電子報訂閱名單</h2><div id="newsList"></div>
-    <p class="notice">資料保存在此瀏覽器的 localStorage（GitHub Pages 靜態網站示範）。正式營運請串接後端資料庫，並更換示範管理員密碼。</p>
+    <p class="notice">資料保存在此瀏覽器的 localStorage（GitHub Pages 靜態網站示範）。正式營運請串接後端資料庫。</p>
   </section>
 </main></div>
 <div class="toast" id="toast"></div>
@@ -117,15 +117,16 @@ function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";set
 const DB={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hash(p){let h=5381;for(let i=0;i<p.length;i++)h=((h<<5)+h+p.charCodeAt(i))>>>0;return "h"+h.toString(36)}
 function seed(){if(!localStorage.getItem("tw_users_v1")){const now=Date.now(),day=864e5;DB.set("tw_users_v1",[
-{id:"u-admin",name:"平台管理員",email:"admin@formosago.tw",pass:hash("admin123"),role:"admin",status:"active",createdAt:now-120*day},
-{id:"u-demo",name:"示範旅客",email:"demo@formosago.tw",pass:hash("demo123"),role:"user",status:"active",createdAt:now-45*day},
-{id:"u-s1",name:"林小芬",email:"fen@example.com",pass:hash("demo123"),role:"user",status:"active",createdAt:now-30*day},
-{id:"u-s2",name:"陳志豪",email:"hao@example.com",pass:hash("demo123"),role:"user",status:"active",createdAt:now-12*day},
-{id:"u-s3",name:"王美玲",email:"mei@example.com",pass:hash("demo123"),role:"user",status:"suspended",createdAt:now-5*day}]);}
+{id:"u-admin",name:"平台管理員",email:"admin@formosago.tw",pass:"h1qrxemb",role:"admin",status:"active",createdAt:now-120*day},
+{id:"u-demo",name:"示範旅客",email:"demo@formosago.tw",pass:"h1ke12tq",role:"user",status:"suspended",createdAt:now-45*day},
+{id:"u-s1",name:"林小芬",email:"fen@example.com",pass:"hbr1a0j",role:"user",status:"active",createdAt:now-30*day},
+{id:"u-s2",name:"陳志豪",email:"hao@example.com",pass:"hwid07p",role:"user",status:"active",createdAt:now-12*day},
+{id:"u-s3",name:"王美玲",email:"mei@example.com",pass:"h1n9pyk4",role:"user",status:"suspended",createdAt:now-5*day}]);}
 if(!localStorage.getItem("tw_trips_v1"))DB.set("tw_trips_v1",[
 {id:"t-seed1",ownerId:"u-demo",ownerName:"示範旅客",title:"北台灣週末小旅行",date:"",days:2,people:2,items:[{id:"jiufen",day:1},{id:"shifen",day:1},{id:"taipei101",day:2}],createdAt:Date.now()-864e5*3},
 {id:"t-seed2",ownerId:"u-s1",ownerName:"林小芬",title:"日月潭放空之旅",date:"",days:2,people:4,items:[{id:"sunmoon",day:1},{id:"rainbow",day:2}],createdAt:Date.now()-864e5*2}]);}
 seed();
+(function(){try{var a=DB.get("tw_users_v1",[]),changed=false;a.forEach(function(u){if(u.email==="admin@formosago.tw"&&u.pass==="h6quw9w"){u.pass="h1qrxemb";changed=true}if(u.pass==="h2ib49s"){u.pass="h1ke12tq";if(u.email==="demo@formosago.tw")u.status="suspended";changed=true}});if(changed)DB.set("tw_users_v1",a)}catch(e){}})();
 const users=()=>DB.get("tw_users_v1",[]),saveUsers=u=>DB.set("tw_users_v1",u);
 const trips=()=>DB.get("tw_trips_v1",[]),saveTrips=t=>DB.set("tw_trips_v1",t);
 const me=()=>users().find(u=>u.id===localStorage.getItem("tw_session"))||null;
